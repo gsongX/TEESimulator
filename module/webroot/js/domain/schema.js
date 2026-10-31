@@ -58,7 +58,7 @@ export const PATCH_RE = /^(today|no|harvested|system_property|(\d{4}|YYYY)-(0[1-
 // harvested | system_property | "16" | "16.0.0" | packed integer like "160000"
 export const OSVER_RE = /^(harvested|system_property|\d+(\.\d+){0,2})$/;
 // Per-profile operation mode.
-export const MODE_RE = /^(patch|generation)$/;
+export const MODE_RE = /^(patch|auto|generation)$/;
 // A spoofed verified boot hash: SHA-256 as 64 hex characters, the shape of the real one. Empty
 // means the default -- what the profile's keybox states, else what this device harvested.
 export const HASH_RE = /^[0-9a-fA-F]{64}$/;
@@ -100,13 +100,16 @@ export const FIELDS = [
   // segment means -- only the selected mode's line is shown, which is the half that matters.
   {
     key: "mode", path: ["mode"], label: "Operation mode", group: "attestation",
-    type: "segment", options: ["patch", "generation"], required: true, default: "patch",
+    type: "segment", options: ["patch", "auto",  "generation"], required: true, default: "patch",
     re: MODE_RE,
-    optionLabels: { patch: "Patch", generation: "Generation" },
+    optionLabels: { patch: "Patch", auto: "Auto", generation: "Generation" },
     optionHelp: {
       patch: "Keeps the real hardware key and re-signs only its attestation with the keybox — " +
         "fewer detection points. A level whose hardware is unavailable falls back to generation.",
       generation: "Mints the whole key in software under the keybox. Works at every level.",
+      auto: "pick patch when this device's TEE can attest and generation when it cannot — " +
+        "the choice is made at push time from the harvest, so a device whose hardware refuses " +
+        "attestation never attempts a patch that is bound to fail.",
     },
   },
   // The device has one set of system properties, so at most one profile may drive them — the

@@ -29,7 +29,7 @@ object ConfigStore {
         // signs with a batch certificate of its own. Empty when the profile has none, and its
         // StrongBox level then shares [keybox] — which a verifier can tell from real hardware.
         val keyboxStrongBox: String,
-        val mode: String, // "patch" | "generation"
+        val mode: String, // "patch" | "generation" | "auto"
         val patchSystem: String,
         val patchVendor: String,
         val patchBoot: String,
@@ -170,12 +170,14 @@ object ConfigStore {
                     )
             }
 
-            // Operation mode: patch (re-sign the real hardware attestation) or generation (mint the
-            // whole key). Defaults to patch; a level whose hardware is unavailable still falls back
-            // to generation at resolve time.
+            // Operation mode: patch (re-sign the real hardware attestation), generation (mint the
+            // whole key), or auto (choose per device from the harvest). Defaults to patch; a level
+            // whose hardware is unavailable still falls back to generation at resolve time.
             val mode = p.optString("mode", "patch").trim().lowercase()
-            if (mode != "patch" && mode != "generation")
-                throw ConfigException("profile '$id' has invalid mode '$mode' (patch | generation)")
+            if (mode != "patch" && mode != "generation" && mode != "auto")
+                throw ConfigException(
+                    "profile '$id' has invalid mode '$mode' (patch | generation | auto)"
+                )
 
             // A spoofed verified boot hash is 32 bytes of hex, the shape of the real one: a
             // malformed value would otherwise reach the TA's root of trust as a short or empty
